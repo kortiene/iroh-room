@@ -312,18 +312,9 @@ iroh_rooms::events::capability_hash
 iroh_rooms::events::constants::BIND_CONTEXT
 iroh_rooms::events::constants::CLOCK_SKEW_FUTURE_MS
 iroh_rooms::events::constants::DIGEST_LEN
-iroh_rooms::events::constants::ENCRYPTED_AAD_CONTEXT
-iroh_rooms::events::constants::ENCRYPTED_NONCE_LEN
-iroh_rooms::events::constants::ENCRYPTED_SUITE_V1
-iroh_rooms::events::constants::ENCRYPTED_TAG_LEN
 iroh_rooms::events::constants::EVENT_CONTEXT
 iroh_rooms::events::constants::INVITE_CONTEXT
 iroh_rooms::events::constants::MAX_ARTIFACT_REFS
-iroh_rooms::events::constants::MAX_ENCRYPTED_AGENT_STATUS_PLAINTEXT
-iroh_rooms::events::constants::MAX_ENCRYPTED_FILE_SHARED_PLAINTEXT
-iroh_rooms::events::constants::MAX_ENCRYPTED_MESSAGE_TEXT_PLAINTEXT
-iroh_rooms::events::constants::MAX_ENCRYPTED_PIPE_CLOSED_PLAINTEXT
-iroh_rooms::events::constants::MAX_ENCRYPTED_PIPE_OPENED_PLAINTEXT
 iroh_rooms::events::constants::MAX_FILE_NAME_BYTES
 iroh_rooms::events::constants::MAX_FILE_PROVIDERS
 iroh_rooms::events::constants::MAX_MESSAGE_BODY_BYTES
@@ -338,8 +329,6 @@ iroh_rooms::events::constants::SCHEMA_VERSION
 iroh_rooms::events::constants::SHORT_ID_LEN
 iroh_rooms::events::constants::SIGNATURE_LEN
 iroh_rooms::events::constants::WIRE_VERSION
-iroh_rooms::events::constants::WRAPPED_KEY_CIPHERTEXT_LEN
-iroh_rooms::events::constants::WRAPPED_KEY_NONCE_LEN
 iroh_rooms::events::validate_wire_bytes
 iroh_rooms::events::validate_with_membership
 iroh_rooms::files::FileShared
@@ -416,6 +405,17 @@ iroh_rooms::experimental::blob::BlobImport
 iroh_rooms::experimental::blob::BlobStore
 iroh_rooms::experimental::blob::EndpointId
 iroh_rooms::experimental::blob::FetchOutcome
+iroh_rooms::experimental::encryption::ENCRYPTED_AAD_CONTEXT
+iroh_rooms::experimental::encryption::ENCRYPTED_NONCE_LEN
+iroh_rooms::experimental::encryption::ENCRYPTED_SUITE_V1
+iroh_rooms::experimental::encryption::ENCRYPTED_TAG_LEN
+iroh_rooms::experimental::encryption::MAX_ENCRYPTED_AGENT_STATUS_PLAINTEXT
+iroh_rooms::experimental::encryption::MAX_ENCRYPTED_FILE_SHARED_PLAINTEXT
+iroh_rooms::experimental::encryption::MAX_ENCRYPTED_MESSAGE_TEXT_PLAINTEXT
+iroh_rooms::experimental::encryption::MAX_ENCRYPTED_PIPE_CLOSED_PLAINTEXT
+iroh_rooms::experimental::encryption::MAX_ENCRYPTED_PIPE_OPENED_PLAINTEXT
+iroh_rooms::experimental::encryption::WRAPPED_KEY_CIPHERTEXT_LEN
+iroh_rooms::experimental::encryption::WRAPPED_KEY_NONCE_LEN
 iroh_rooms::experimental::pipe_runtime::EndpointId
 iroh_rooms::experimental::pipe_runtime::PIPE_ALPN
 iroh_rooms::experimental::pipe_runtime::PIPE_MAX_CONCURRENT_FORWARDS
@@ -493,6 +493,7 @@ iroh_rooms::experimental::sync::Window
 iroh_rooms::experimental::sync::WireBytes
 module iroh_rooms::experimental
 module iroh_rooms::experimental::blob
+module iroh_rooms::experimental::encryption
 module iroh_rooms::experimental::pipe_runtime
 module iroh_rooms::experimental::rotation
 module iroh_rooms::experimental::session
@@ -528,10 +529,10 @@ because the file is a preserved record:
   `iroh_rooms::experimental::rotation::{build_member_removed_with_rotation, DistributionError}`
   stay public on the experimental tier. An embedder can call them. The
   shipped CLI does not.
-- Stable `iroh_rooms::events::constants` still re-exports the encryption
-  size bounds (`MAX_ENCRYPTED_*`, `ENCRYPTED_AAD_CONTEXT`). They are the
-  validation limits for envelopes the engine can ingest. Removing the glob
-  would break stable API users.
+- The encryption size bounds (`MAX_ENCRYPTED_*`, `ENCRYPTED_AAD_CONTEXT`,
+  and the suite, nonce, tag, and wrapped-key lengths) are
+  `iroh_rooms::experimental::encryption`, behind the `experimental` feature.
+  They are not on stable `events::constants`.
 - `ACTIVE_MEMBER_WARNING_THRESHOLD` and `active_member_warning_crossed` are
   not on the façade. The CLI near-cap warning reads
   `MembershipSnapshot::active_member_limit()`, not the constant.

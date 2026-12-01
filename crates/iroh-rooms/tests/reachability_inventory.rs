@@ -255,6 +255,10 @@ fn facade_exports() -> (BTreeSet<String>, BTreeSet<String>) {
         ("experimental/mod.rs", "iroh_rooms::experimental"),
         ("experimental/blob.rs", "iroh_rooms::experimental::blob"),
         (
+            "experimental/encryption.rs",
+            "iroh_rooms::experimental::encryption",
+        ),
+        (
             "experimental/pipe_runtime.rs",
             "iroh_rooms::experimental::pipe_runtime",
         ),
@@ -334,6 +338,10 @@ fn stable_and_experimental_fences_match_facade_sources() {
         ("room.rs", "iroh_rooms::room"),
         ("experimental/mod.rs", "iroh_rooms::experimental"),
         ("experimental/blob.rs", "iroh_rooms::experimental::blob"),
+        (
+            "experimental/encryption.rs",
+            "iroh_rooms::experimental::encryption",
+        ),
         (
             "experimental/pipe_runtime.rs",
             "iroh_rooms::experimental::pipe_runtime",
