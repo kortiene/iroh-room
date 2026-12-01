@@ -43,7 +43,7 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/kortiene/iroh-room"
 # The floor for the PURE crates that inherit this (`iroh-rooms-core`,
 # `iroh-rooms-v2-core`, `iroh-rooms-crypto`): the RustCrypto/dalek stack they
-# share (`ed25519-dalek 3.0.0-rc.0`, `curve25519-dalek 5.0.0-rc.0`, `sha2 0.11`,
+# share (`ed25519-dalek 3.0.0-rc.0`, `curve25519-dalek 5.1.0`, `sha2 0.11`,
 # `digest 0.11`, `signature 3.0`, `block-buffer 0.12`) declares
 # `rust-version = "1.85"`; the floor is 1.87 because the patched `ctutils`
 # (>= 0.4.4, RUSTSEC-2026-0385) that `digest 0.11` pulls in declares 1.87.
