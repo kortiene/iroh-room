@@ -1961,7 +1961,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-rooms"
-version = "0.1.0-rc.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "anyhow",
  "blake3",
@@ -1999,7 +1999,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-rooms-core"
-version = "0.1.0-rc.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "blake3",
  "data-encoding",
@@ -2016,7 +2016,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-rooms-crypto"
-version = "0.1.0-rc.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "aes",
  "aes-gcm",
@@ -2032,7 +2032,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-rooms-net"
-version = "0.1.0-rc.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "anyhow",
  "bao-tree",

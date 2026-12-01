@@ -15,12 +15,13 @@
 #![cfg(all(feature = "sync", feature = "store"))]
 
 use iroh_rooms_core::event::binding::DeviceBinding;
-use iroh_rooms_core::event::constants::{ENCRYPTED_NONCE_LEN, SHORT_ID_LEN};
+use iroh_rooms_core::event::constants::SHORT_ID_LEN;
 use iroh_rooms_core::event::content::{
     capability_hash, Content, EventType, MemberInvited, MemberJoined, PipeClosed, PipeOpened,
     RoomCreated,
 };
 use iroh_rooms_core::event::encrypted::build_content_encrypted;
+use iroh_rooms_core::event::encryption::ENCRYPTED_NONCE_LEN;
 use iroh_rooms_core::event::ids::{EventId, RoomId};
 use iroh_rooms_core::event::keys::{IdentityKey, SigningKey};
 use iroh_rooms_core::event::signed::{self, SignedEvent};

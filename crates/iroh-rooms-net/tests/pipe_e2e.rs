@@ -28,11 +28,11 @@ use std::time::Duration;
 
 use iroh::{EndpointAddr, EndpointId, SecretKey};
 use iroh_rooms_core::event::binding::DeviceBinding;
-use iroh_rooms_core::event::constants::ENCRYPTED_NONCE_LEN;
 use iroh_rooms_core::event::content::{
     capability_hash, Content, EventType, MemberInvited, MemberJoined, MemberRemoved, PipeClosed,
     RoomCreated,
 };
+use iroh_rooms_core::event::encryption::ENCRYPTED_NONCE_LEN;
 use iroh_rooms_core::event::ids::{EventId, RoomId};
 use iroh_rooms_core::event::keys::{DeviceKey, IdentityKey, SigningKey};
 use iroh_rooms_core::event::signed::{self, SignedEvent};
@@ -193,13 +193,9 @@ fn build_member_removed(
         event_type: EventType::MemberRemoved,
         created_at,
         prev_events: prev,
-        content: Content::MemberRemoved(MemberRemoved {
-            member_id: subject.identity(),
-            removed_by: admin.identity(),
-            reason: Some("revoked".to_owned()),
-            device_binding: None,
-            rotation: None,
-        }),
+        content: Content::MemberRemoved(
+            MemberRemoved::new(subject.identity(), admin.identity()).with_reason("revoked"),
+        ),
     };
     wire_bytes(&ev, &admin.dev)
 }
