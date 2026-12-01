@@ -75,8 +75,11 @@ pump calls `file_shared_hashes`
 peer-supplied `content.encrypted` envelope of those inner types is opened
 during those lookups. The decrypted `pipe.opened`, `pipe.closed`, and
 `file.shared` bodies drive pipe-authorization and blob-serving decisions,
-not just display. An unreadable remote encrypted pipe.closed makes
-pipe_is_closed close every pipe (engine.rs:1450-1451, pipe/gate.rs:52).
+not just display. An admin's unreadable encrypted close closes every
+pipe; an owner's unreadable close closes only that owner's pipes; an
+unreadable close from anyone else is ignored (`engine.rs:1450-1455`,
+`:1580`). The serving gate uses `pipe_is_closed_for_owner`
+(`pipe/gate.rs:55`).
 `readable_content` itself has no CLI caller; message display does not use it.
 
 ### (c) Reachable for experimental SDK embedders
