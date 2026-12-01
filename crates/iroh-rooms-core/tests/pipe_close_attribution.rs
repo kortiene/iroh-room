@@ -15,7 +15,8 @@
 #![cfg(all(feature = "sync", feature = "store"))]
 
 use iroh_rooms_core::event::binding::DeviceBinding;
-use iroh_rooms_core::event::constants::{ENCRYPTED_NONCE_LEN, SHORT_ID_LEN};
+use iroh_rooms_core::event::constants::SHORT_ID_LEN;
+use iroh_rooms_core::event::encryption::ENCRYPTED_NONCE_LEN;
 use iroh_rooms_core::event::content::{
     capability_hash, Content, EventType, MemberInvited, MemberJoined, PipeClosed, PipeOpened,
     RoomCreated,

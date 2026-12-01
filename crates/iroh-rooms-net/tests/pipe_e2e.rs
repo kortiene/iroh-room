@@ -28,7 +28,7 @@ use std::time::Duration;
 
 use iroh::{EndpointAddr, EndpointId, SecretKey};
 use iroh_rooms_core::event::binding::DeviceBinding;
-use iroh_rooms_core::event::constants::ENCRYPTED_NONCE_LEN;
+use iroh_rooms_core::event::encryption::ENCRYPTED_NONCE_LEN;
 use iroh_rooms_core::event::content::{
     capability_hash, Content, EventType, MemberInvited, MemberJoined, MemberRemoved, PipeClosed,
     RoomCreated,
