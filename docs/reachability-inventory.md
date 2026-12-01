@@ -24,7 +24,7 @@ Sealing and rotation authoring. `SyncConfig::default` sets
 `encrypted_content_writes: false`
 (`crates/iroh-rooms-core/src/sync/config.rs:209`). The writer gate refuses a
 locally authored `content.encrypted` publish while that flag is false
-(`crates/iroh-rooms-core/src/sync/engine.rs:838`). No CLI or
+(`crates/iroh-rooms-core/src/sync/engine.rs:854`). No CLI or
 `iroh-rooms-net` production source sets the flag or constructs a sealed
 content envelope. `room remove` and `room leave` call `build_member_removed`
 and `build_member_left`. `build_member_removed` sets `rotation: None`
@@ -66,9 +66,9 @@ confidentiality holds for v0.1: the shipped CLI seals nothing and never
 decrypts for display.
 
 Content decryption of pipe and file envelopes is on that same path.
-`encrypted_bodies` calls `read_content` (`engine.rs:1256`). `pipe_opened`
-(`engine.rs:1304`), `pipe_is_closed` (`engine.rs:1355`), and
-`file_shared_hashes` (`engine.rs:1394`) call `encrypted_bodies`. The node
+`encrypted_bodies` calls `read_content` (`engine.rs:1289`). `pipe_opened`
+(`engine.rs:1337`), `pipe_is_closed` (`engine.rs:1388`), and
+`file_shared_hashes` (`engine.rs:1427`) call `encrypted_bodies`. The node
 pump calls `file_shared_hashes`
 (`crates/iroh-rooms-net/src/node.rs:341`). `pipe connect` calls
 `node.pipe_opened` (`crates/iroh-rooms-cli/src/pipe.rs:319`). A
@@ -76,7 +76,7 @@ peer-supplied `content.encrypted` envelope of those inner types is opened
 during those lookups. The decrypted `pipe.opened`, `pipe.closed`, and
 `file.shared` bodies drive pipe-authorization and blob-serving decisions,
 not just display. An unreadable remote encrypted pipe.closed makes
-pipe_is_closed close every pipe (engine.rs:1329-1366, pipe/gate.rs:52).
+pipe_is_closed close every pipe (engine.rs:1362-1399, pipe/gate.rs:52).
 `readable_content` itself has no CLI caller; message display does not use it.
 
 ### (c) Reachable for experimental SDK embedders
