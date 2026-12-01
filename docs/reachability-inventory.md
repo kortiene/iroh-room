@@ -22,9 +22,9 @@ checked against that tree. Inbound key adoption is not gated off.
 
 Sealing and rotation authoring. `SyncConfig::default` sets
 `encrypted_content_writes: false`
-(`crates/iroh-rooms-core/src/sync/config.rs:209`). The writer gate refuses a
+(`crates/iroh-rooms-core/src/sync/config.rs:232`). The writer gate refuses a
 locally authored `content.encrypted` publish while that flag is false
-(`crates/iroh-rooms-core/src/sync/engine.rs:838`). No CLI or
+(`crates/iroh-rooms-core/src/sync/engine.rs:854`). No CLI or
 `iroh-rooms-net` production source sets the flag or constructs a sealed
 content envelope. `room remove` and `room leave` call `build_member_removed`
 and `build_member_left`. `build_member_removed` sets `rotation: None`
@@ -41,31 +41,45 @@ Live engines open with the local device seed. `room tail` does so at
 `join.rs:160`, `pipe.rs:151`, `pipe.rs:285`, and `pipe.rs:447`.
 
 On insert, `apply_insert_outcome` calls `adopt_key_from_event`
-(`engine.rs:1790`). That function adopts a `MemberKeyDistribution` or the
-`rotation` payload on `member.removed` (`engine.rs:3098-3105`), calls
-`unwrap_room_key` (`engine.rs:3220`), and on a fresh adoption persists the
-key (`engine.rs:3283-3285`). An inbound `WantKeyHistory` is served
-(`engine.rs:933-934`). Any current room member (a device admission accepts;
-removed members and provisional invitees are refused) running a non-shipped
-client can send KeyHistory chunks that the shipped engine adopts without
-binding them to an admin-signed distribution (engine.rs:936-938,
-:3291-3299), populating room_keys persistently. DAG key distributions are
-admin-gated (fold.rs:390). See #429. Plaintext
+(`engine.rs:2086`). Peer and on-disk adoption run only when
+`experimental_room_key_adoption` is set; it defaults off
+(`sync/config.rs:235`) and no shipped call site sets it. With the flag off,
+`KeyHistory` chunks are ignored (`engine.rs:959-967`), `WantKeyHistory` is
+not served (`engine.rs:955-957`), and a stored distribution is not adopted
+(`engine.rs:3411-3412`). With the flag on, `adopt_key_from_event` adopts a
+`MemberKeyDistribution` or a `member.removed` rotation
+(`engine.rs:3414-3421`), `unwrap_room_key` runs at `engine.rs:3537`, and a
+fresh adoption persists the key (`engine.rs:3570-3571`). A chunk is adopted
+only when its `distribution_event_id` is a stored admin distribution or
+removal rotation for the same epoch and commitment (`engine.rs:3581-3599`,
+`distribution_is_bound` at `:3892`); the all-zero id never binds. A reloaded
+`room_keys` row is held only when that same binding check passes
+(`engine.rs:3774-3782`). A conflicting commitment or a conflicting key
+poisons the epoch and returns without installing a key, both live
+(`engine.rs:3495-3500`, `:3563-3567`) and on reopen when stored admin
+commitments for that epoch disagree (`engine.rs:720-725`,
+`seed_epoch_watermark` at `:3822`). DAG key distributions stay admin-gated
+(`fold.rs:390`). #436 owns an order-independent selection, live and on
+reopen, by rebuilding candidates from the store; the poisoned-epoch return
+does not record them (`engine.rs:3445-3454`). See #429. Plaintext
 confidentiality holds for v0.1: the shipped CLI seals nothing and never
 decrypts for display.
 
 Content decryption of pipe and file envelopes is on that same path.
-`encrypted_bodies` calls `read_content` (`engine.rs:1256`). `pipe_opened`
-(`engine.rs:1304`), `pipe_is_closed` (`engine.rs:1355`), and
-`file_shared_hashes` (`engine.rs:1394`) call `encrypted_bodies`. The node
+`encrypted_bodies` calls `read_content` (`engine.rs:1296`). `pipe_opened`
+(`engine.rs:1376`), `pipe_is_closed` (`engine.rs:1570`), and
+`file_shared_hashes` (`engine.rs:1687`) call `encrypted_bodies`. The node
 pump calls `file_shared_hashes`
 (`crates/iroh-rooms-net/src/node.rs:341`). `pipe connect` calls
 `node.pipe_opened` (`crates/iroh-rooms-cli/src/pipe.rs:319`). A
 peer-supplied `content.encrypted` envelope of those inner types is opened
 during those lookups. The decrypted `pipe.opened`, `pipe.closed`, and
 `file.shared` bodies drive pipe-authorization and blob-serving decisions,
-not just display. An unreadable remote encrypted pipe.closed makes
-pipe_is_closed close every pipe (engine.rs:1329-1366, pipe/gate.rs:52).
+not just display. An admin's unreadable encrypted close closes every
+pipe; an owner's unreadable close closes only that owner's pipes; an
+unreadable close from anyone else is ignored (`engine.rs:1450-1455`,
+`:1580`). The serving gate uses `pipe_is_closed_for_owner`
+(`pipe/gate.rs:55`).
 `readable_content` itself has no CLI caller; message display does not use it.
 
 ### (c) Reachable for experimental SDK embedders
@@ -89,7 +103,7 @@ files under `docs/releases/` are left unchanged.
 | --- | --- | --- | --- |
 | `iroh-rooms-net/gossip_overlay` | off | not named by the CLI or SDK manifests | `shipped_manifests_do_not_enable_gossip_or_the_40_member_cap` |
 | `iroh-rooms-core/large_rooms` (40-member cap) | off | enabled only by `gossip_overlay` | same test |
-| `SyncConfig::encrypted_content_writes` | `false` (`config.rs:209`) | the field name appears in `src/` only in `sync/config.rs` and `sync/engine.rs` | `encrypted_content_writes_name_is_confined_to_config_and_engine` |
+| `SyncConfig::encrypted_content_writes` | `false` (`config.rs:232`) | the field name appears in `src/` only in `sync/config.rs` and `sync/engine.rs` | `encrypted_content_writes_name_is_confined_to_config_and_engine` |
 
 `MAX_ACTIVE_MEMBERS` stays 5 on that default. README and `room members
 --status` advertise the 5-member ceiling; the 40-member cap is described as
